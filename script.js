@@ -79,97 +79,56 @@
   document.getElementById('beginBtn').addEventListener('click', () => document.querySelector('.intro').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}));
   document.getElementById('replayBtn').addEventListener('click', () => window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}));
 
-  // Start a soft, original ambient music loop after the visitor's first interaction.
-  let musicStarted = false;
-  let startingMusic = false;
-  let audioContext;
-  let musicTimer;
-  let musicButton;
-  const melody = [
-    [261.63, 329.63, 392.00, 523.25],
-    [220.00, 261.63, 329.63, 440.00],
-    [174.61, 220.00, 261.63, 349.23],
-    [196.00, 246.94, 293.66, 392.00]
-  ];
-  let chordIndex = 0;
+  // YouTube background track. Playback begins only after a visitor gesture,
+  // because browsers block audible autoplay before interaction.
+  const MUSIC_VIDEO_ID = 'v7yYmRGQaRk';
+  let musicPlaying = false;
+  let musicFrame = null;
+  const musicButton = document.getElementById('musicToggle');
+  const musicMount = document.getElementById('musicPlayer');
 
-  function playSoftChord() {
-    if (!audioContext || audioContext.state !== 'running') return;
-    const now = audioContext.currentTime;
-    const notes = melody[chordIndex++ % melody.length];
-    notes.forEach((frequency, index) => {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const filter = audioContext.createBiquadFilter();
-      oscillator.type = index === 0 ? 'sine' : 'triangle';
-      oscillator.frequency.value = frequency;
-      filter.type = 'lowpass';
-      filter.frequency.value = 1500;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.075 : 0.038, now + 0.65);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
-      oscillator.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioContext.destination);
-      oscillator.start(now);
-      oscillator.stop(now + 5.7);
-    });
+  function setMusicState(playing) {
+    musicPlaying = playing;
+    musicButton.textContent = playing ? '♫ Music on' : '♫ Tap for music';
+    musicButton.setAttribute('aria-label', playing ? 'Turn background music off' : 'Play background music');
+    musicButton.setAttribute('aria-pressed', String(playing));
   }
 
-  async function startMusic() {
-    if (musicStarted || startingMusic) return musicStarted;
-    startingMusic = true;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) throw new Error('Web Audio is not supported by this browser.');
-      if (!audioContext) audioContext = new AudioCtx();
-      await audioContext.resume();
-      if (audioContext.state !== 'running') throw new Error('Audio could not be started.');
-      musicStarted = true;
-      playSoftChord();
-      musicTimer = window.setInterval(playSoftChord, 5200);
-      if (musicButton) {
-        musicButton.textContent = '♫ Music on';
-        musicButton.setAttribute('aria-label', 'Turn background music off');
-        musicButton.setAttribute('aria-pressed', 'true');
-      }
-      return true;
-    } catch (error) {
-      console.warn('Background music could not start:', error);
-      return false;
-    } finally {
-      startingMusic = false;
+  function startMusic() {
+    if (musicPlaying) return;
+    if (!musicFrame) {
+      musicFrame = document.createElement('iframe');
+      musicFrame.title = 'NYFG background music';
+      musicFrame.allow = 'autoplay; encrypted-media; picture-in-picture';
+      musicFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+      musicFrame.src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID +
+        '?autoplay=1&loop=1&playlist=' + MUSIC_VIDEO_ID +
+        '&controls=0&playsinline=1&rel=0&modestbranding=1';
+      musicMount.appendChild(musicFrame);
     }
+    setMusicState(true);
   }
 
   function stopMusic() {
-    if (!audioContext) return;
-    window.clearInterval(musicTimer);
-    musicTimer = null;
-    audioContext.suspend();
-    musicStarted = false;
-    if (musicButton) {
-      musicButton.textContent = '♫ Tap for music';
-      musicButton.setAttribute('aria-label', 'Play background music');
-      musicButton.setAttribute('aria-pressed', 'false');
+    if (musicFrame) {
+      musicFrame.src = 'about:blank';
+      musicFrame.remove();
+      musicFrame = null;
     }
+    setMusicState(false);
   }
 
-  musicButton = document.getElementById('musicToggle');
-  if (musicButton) musicButton.textContent = '♫ Tap for music';
-  musicButton.addEventListener('click', async () => {
-    if (musicStarted) stopMusic();
-    else await startMusic();
+  musicButton.addEventListener('click', () => {
+    if (musicPlaying) stopMusic();
+    else startMusic();
   });
 
-  const firstGesture = async (event) => {
+  const firstGesture = (event) => {
     if (event.target && event.target.closest && event.target.closest('.music-toggle')) return;
-    const started = await startMusic();
-    if (started) {
-      window.removeEventListener('pointerdown', firstGesture);
-      window.removeEventListener('keydown', firstGesture);
-      window.removeEventListener('touchend', firstGesture);
-    }
+    startMusic();
+    window.removeEventListener('pointerdown', firstGesture);
+    window.removeEventListener('touchend', firstGesture);
+    window.removeEventListener('keydown', firstGesture);
   };
   window.addEventListener('pointerdown', firstGesture, {passive:true});
   window.addEventListener('touchend', firstGesture, {passive:true});
