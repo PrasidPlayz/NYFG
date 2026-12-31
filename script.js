@@ -52,7 +52,7 @@
       const heading = section.querySelector('h1, h2');
       if (heading) {
         const drift = Math.max(-16, Math.min(16, (center - vh / 2) * -.025));
-        heading.style.transform = 'translate3d(0,' + drift.toFixed(1) + 'px,0)';
+        heading.style.setProperty('--heading-drift', drift.toFixed(1) + 'px');
       }
       if (section.classList.contains('memories')) {
         const cards = section.querySelectorAll('.polaroid');
