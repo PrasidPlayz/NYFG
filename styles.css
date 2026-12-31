@@ -20,6 +20,7 @@
   background: radial-gradient(ellipse at 50% 48%, #e9c58c22, transparent 66%);
   transition: opacity .15s linear;
 }
+.section h1, .section h2 { translate: 0 var(--heading-drift, 0px); }
 .section > :not(.lantern-wrap) {
   will-change: transform, opacity;
 }
