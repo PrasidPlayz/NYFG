@@ -42,4 +42,79 @@
   window.addEventListener('scroll', updateProgress, {passive:true}); updateProgress();
   document.getElementById('beginBtn').addEventListener('click', () => document.querySelector('.intro').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}));
   document.getElementById('replayBtn').addEventListener('click', () => window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}));
+
+  // Start a soft, original ambient music loop on the visitor's first gesture.
+  let musicStarted = false;
+  let audioContext, musicTimer;
+  let musicButton;
+  const melody = [
+    [261.63, 329.63, 392.00, 523.25],
+    [220.00, 261.63, 329.63, 440.00],
+    [174.61, 220.00, 261.63, 349.23],
+    [196.00, 246.94, 293.66, 392.00]
+  ];
+  let chordIndex = 0;
+  function playSoftChord() {
+    if (!audioContext || audioContext.state !== 'running') return;
+    const now = audioContext.currentTime;
+    const notes = melody[chordIndex++ % melody.length];
+    notes.forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const filter = audioContext.createBiquadFilter();
+      oscillator.type = index === 0 ? 'sine' : 'triangle';
+      oscillator.frequency.value = frequency;
+      filter.type = 'lowpass';
+      filter.frequency.value = 1250;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.022 : 0.012, now + 0.8);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 5.7);
+    });
+  }
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audioContext = new AudioCtx();
+    audioContext.resume().then(() => {
+      playSoftChord();
+      musicTimer = window.setInterval(playSoftChord, 5200);
+      if (musicButton) {
+        musicButton.textContent = '♫ Music on';
+        musicButton.setAttribute('aria-pressed', 'true');
+      }
+    }).catch(() => { musicStarted = false; });
+  }
+  function stopMusic() {
+    if (!audioContext) return;
+    window.clearInterval(musicTimer);
+    audioContext.suspend();
+    musicStarted = false;
+    if (musicButton) {
+      musicButton.textContent = '♫ Music off';
+      musicButton.setAttribute('aria-pressed', 'false');
+    }
+  }
+  musicButton = document.createElement('button');
+  musicButton.type = 'button';
+  musicButton.className = 'music-toggle';
+  musicButton.textContent = '♫ Music off';
+  musicButton.setAttribute('aria-label', 'Toggle background music');
+  musicButton.setAttribute('aria-pressed', 'false');
+  document.body.appendChild(musicButton);
+  musicButton.addEventListener('click', () => musicStarted ? stopMusic() : startMusic());
+  const firstGesture = () => {
+    startMusic();
+    window.removeEventListener('pointerdown', firstGesture);
+    window.removeEventListener('keydown', firstGesture);
+  };
+  window.addEventListener('pointerdown', firstGesture, { once: true });
+  window.addEventListener('keydown', firstGesture, { once: true });
+
 })();
