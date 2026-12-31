@@ -174,3 +174,67 @@ body.welcome-active { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .welcome-screen, .welcome-open { transition-duration: .01ms; }
 }
+
+
+/* Welcome is a true modal dialogue over the existing page, never a page section. */
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(8, 6, 19, .56);
+  -webkit-backdrop-filter: blur(15px) saturate(.72);
+  backdrop-filter: blur(15px) saturate(.72);
+  transition: opacity .65s ease, visibility .65s ease;
+}
+.welcome-screen::before, .welcome-screen::after { display: none; }
+.welcome-dialog {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 430px);
+  max-height: calc(100svh - 44px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(25px, 6vh, 46px) 25px;
+  text-align: center;
+  border: 1px solid #e9c58c55;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 8%, #382547 0%, #211a39 48%, #151128 100%);
+  box-shadow: 0 28px 100px #0009, inset 0 1px #ffffff12;
+  transform: translateY(0) scale(1);
+  transition: transform .65s cubic-bezier(.2,.75,.2,1), opacity .5s ease;
+}
+.welcome-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid #e9c58c20;
+  border-radius: 15px;
+  pointer-events: none;
+}
+.welcome-screen.is-opening { opacity: 0; visibility: hidden; transform: none; }
+.welcome-screen.is-opening .welcome-dialog { opacity: 0; transform: translateY(12px) scale(.97); }
+.welcome-stars { margin-bottom: 18px; }
+.welcome-kicker { margin: 0; }
+.welcome-orbit { margin: 20px 0 17px; }
+.welcome-script { margin-bottom: 8px; }
+.welcome-title { font-size: clamp(42px, 9vw, 60px); }
+.welcome-copy { margin: 17px 0 24px; }
+.welcome-sign { margin: 28px 0 0; }
+@media (max-height: 650px) {
+  .welcome-dialog { padding: 20px 22px; }
+  .welcome-stars { margin-bottom: 10px; }
+  .welcome-orbit { width: 60px; height: 60px; margin: 12px 0; }
+  .welcome-orbit span { font-size: 38px; }
+  .welcome-copy { margin: 10px 0 16px; }
+  .welcome-sign { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-screen, .welcome-dialog { transition-duration: .01ms; }
+}
