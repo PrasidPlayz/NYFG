@@ -238,3 +238,51 @@ body.welcome-active { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .welcome-screen, .welcome-dialog { transition-duration: .01ms; }
 }
+
+
+/* Additional chapters in the expanded love letter. */
+.love-details, .ordinary-days, .always-us { gap: 0; }
+.love-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  width: min(700px, 100%);
+  margin: 42px auto 8px;
+}
+.love-note {
+  padding: 24px 17px;
+  border: 1px solid #e9c58c35;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #ffffff0b, #e9c58c08);
+  text-align: left;
+  box-shadow: 0 15px 45px #0002;
+}
+.love-note > span { color: var(--gold); font-size: 20px; }
+.love-note h3 {
+  margin: 14px 0 8px;
+  color: #fff1df;
+  font: italic 25px var(--serif);
+  font-weight: 500;
+}
+.love-note p {
+  margin: 0;
+  color: var(--muted);
+  font: 13px/1.8 var(--sans);
+}
+.future-quote {
+  max-width: 570px;
+  margin: 42px auto 0;
+  padding: 28px 25px;
+  border-top: 1px solid #e9c58c55;
+  border-bottom: 1px solid #e9c58c55;
+  color: var(--gold);
+  font: italic clamp(23px, 4vw, 31px)/1.35 var(--serif);
+}
+.ordinary-days .body-copy + .body-copy,
+.always-us .body-copy + .body-copy { margin-top: 22px; }
+@media(max-width:560px) {
+  .love-notes { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; }
+  .love-note { padding: 19px 18px; }
+  .love-note h3 { margin-top: 8px; }
+  .future-quote { margin-top: 30px; padding: 22px 17px; }
+}
