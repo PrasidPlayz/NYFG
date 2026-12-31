@@ -68,3 +68,47 @@
   height: 1px;
   border: 0;
 }
+
+
+/* Stronger, genuinely scroll-linked cinematic motion. */
+.section::before {
+  opacity: calc(var(--scroll-depth) * .42);
+  transition: opacity .22s linear;
+}
+.section .section-kicker {
+  transform: none;
+  translate: 0 calc((1 - var(--scroll-depth)) * 22px);
+  transition: letter-spacing .35s ease, translate .25s ease;
+}
+.section.is-active h1,
+.section.is-active h2 {
+  scale: 1.035;
+  transition: scale .45s cubic-bezier(.2,.7,.2,1), translate .2s linear;
+}
+.hero-orbit {
+  translate: 0 calc((1 - var(--scroll-depth)) * -24px);
+  transition: translate .2s linear;
+}
+.memories .polaroid {
+  translate: 0 calc(var(--memory-lift, 0px) * -1);
+}
+.letter-card {
+  translate: 0 calc((1 - var(--scroll-depth)) * 22px);
+  transition: box-shadow 1s ease, translate .2s linear;
+}
+.wish-list .wish {
+  translate: calc((1 - var(--scroll-depth)) * 18px) 0;
+  transition: padding .55s ease, background .55s ease, border-color .55s ease, translate .2s linear;
+}
+.promise-star {
+  translate: 0 calc((1 - var(--scroll-depth)) * 26px);
+  transition: translate .2s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section .section-kicker, .hero-orbit, .memories .polaroid,
+  .letter-card, .wish-list .wish, .promise-star {
+    translate: none !important;
+    transition: none !important;
+  }
+  .section.is-active h1, .section.is-active h2 { scale: 1 !important; }
+}
