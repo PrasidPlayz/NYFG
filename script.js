@@ -94,6 +94,7 @@
       musicTimer = window.setInterval(playSoftChord, 5200);
       if (musicButton) {
         musicButton.textContent = '♫ Music on';
+        musicButton.setAttribute('aria-label', 'Turn background music off');
         musicButton.setAttribute('aria-pressed', 'true');
       }
       return true;
@@ -112,18 +113,14 @@
     audioContext.suspend();
     musicStarted = false;
     if (musicButton) {
-      musicButton.textContent = '♫ Music off';
+      musicButton.textContent = '♫ Tap for music';
+      musicButton.setAttribute('aria-label', 'Play background music');
       musicButton.setAttribute('aria-pressed', 'false');
     }
   }
 
-  musicButton = document.createElement('button');
-  musicButton.type = 'button';
-  musicButton.className = 'music-toggle';
-  musicButton.textContent = '♫ Music off';
-  musicButton.setAttribute('aria-label', 'Toggle background music');
-  musicButton.setAttribute('aria-pressed', 'false');
-  document.body.appendChild(musicButton);
+  musicButton = document.getElementById('musicToggle');
+  if (musicButton) musicButton.textContent = '♫ Tap for music';
   musicButton.addEventListener('click', async () => {
     if (musicStarted) stopMusic();
     else await startMusic();
