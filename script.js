@@ -99,10 +99,13 @@
     if (!musicFrame) {
       musicFrame = document.createElement('iframe');
       musicFrame.title = 'NYFG background music';
+      musicFrame.width = '200';
+      musicFrame.height = '200';
       musicFrame.allow = 'autoplay; encrypted-media; picture-in-picture';
       musicFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+      musicFrame.loading = 'eager';
       musicFrame.src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID +
-        '?autoplay=1&loop=1&playlist=' + MUSIC_VIDEO_ID +
+        '?autoplay=1&mute=0&loop=1&playlist=' + MUSIC_VIDEO_ID +
         '&controls=0&playsinline=1&rel=0&modestbranding=1';
       musicMount.appendChild(musicFrame);
     }
