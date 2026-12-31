@@ -34,6 +34,42 @@
     });
   }, {threshold: .12, rootMargin: '0px 0px -35px 0px'});
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  // Scroll choreography: subtle depth, section focus and staggered keepsake motion.
+  const cinematicSections = [...document.querySelectorAll('main > .section')];
+  let scrollFrame = 0;
+  function paintScrollScene() {
+    scrollFrame = 0;
+    if (reduced) return;
+    const vh = window.innerHeight || 1;
+    cinematicSections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      const center = rect.top + rect.height / 2;
+      const distance = Math.abs(center - vh / 2);
+      const focus = Math.max(0, 1 - distance / (vh * .92));
+      section.style.setProperty('--scroll-depth', focus.toFixed(3));
+      section.classList.toggle('is-active', focus > .35);
+      section.classList.toggle('is-passing', rect.bottom < vh * .55);
+      const heading = section.querySelector('h1, h2');
+      if (heading) {
+        const drift = Math.max(-16, Math.min(16, (center - vh / 2) * -.025));
+        heading.style.setProperty('--heading-drift', drift.toFixed(1) + 'px');
+      }
+      if (section.classList.contains('memories')) {
+        const cards = section.querySelectorAll('.polaroid');
+        cards.forEach((card, index) => {
+          const lift = focus * (index === 1 ? 13 : 7);
+          card.style.setProperty('--memory-lift', lift.toFixed(1) + 'px');
+        });
+      }
+    });
+  }
+  function requestScrollScene() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(paintScrollScene);
+  }
+  window.addEventListener('scroll', requestScrollScene, {passive:true});
+  window.addEventListener('resize', requestScrollScene, {passive:true});
+  requestScrollScene();
+
   const progress = document.getElementById('progressBar');
   function updateProgress() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
