@@ -141,4 +141,5 @@
   window.addEventListener('pointerdown', firstGesture, {passive:true});
   window.addEventListener('touchend', firstGesture, {passive:true});
   window.addEventListener('keydown', firstGesture);
-\n})();\n
+
+})();
