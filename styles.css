@@ -3,3 +3,49 @@
 .music-toggle:hover{background:#382547;transform:translateY(-2px)}
 .music-toggle[aria-pressed="true"]{border-color:#e9c58caa;background:#382547}
 @media(max-width:560px){.music-toggle{right:12px;bottom:12px;padding:9px 13px}}
+
+
+/* Cinematic scroll choreography: keeps the original midnight-and-gold identity. */
+.section {
+  --scroll-depth: 0;
+  isolation: isolate;
+}
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: calc(var(--scroll-depth) * .22);
+  background: radial-gradient(ellipse at 50% 48%, #e9c58c22, transparent 66%);
+  transition: opacity .15s linear;
+}
+.section > :not(.lantern-wrap) {
+  will-change: transform, opacity;
+}
+.section .section-kicker {
+  transform: translate3d(0, calc((1 - var(--scroll-depth)) * 13px), 0);
+}
+.section.is-passing .section-kicker {
+  letter-spacing: .28em;
+}
+.memories .polaroid {
+  transition: transform .9s cubic-bezier(.2,.75,.2,1), box-shadow .9s ease;
+  will-change: transform;
+}
+.memories.is-active .p-one { transform: rotate(-9deg) translateY(-7px); }
+.memories.is-active .p-two { transform: translateY(-28px) rotate(2deg) scale(1.035); }
+.memories.is-active .p-three { transform: rotate(10deg) translateY(-4px); }
+.letter-card {
+  transform-origin: 50% 65%;
+  transition: box-shadow 1s ease, transform 1s cubic-bezier(.2,.7,.2,1);
+}
+.letter-card.visible { box-shadow: 0 35px 110px #0008, 0 0 70px #e9c58c12; }
+.wish {
+  transition: padding .55s ease, background .55s ease, border-color .55s ease;
+}
+.wish.visible { padding-left: 12px; padding-right: 12px; border-color: #e9c58c55; }
+.final-title, .final-heart { will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .section > :not(.lantern-wrap), .memories .polaroid, .letter-card, .wish { will-change: auto; }
+}
