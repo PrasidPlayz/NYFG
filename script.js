@@ -126,15 +126,29 @@
     else startMusic();
   });
 
+  let firstMusicGestureHandled = false;
   const firstGesture = (event) => {
+    if (firstMusicGestureHandled) return;
     if (event.target && event.target.closest && event.target.closest('.music-toggle')) return;
+    firstMusicGestureHandled = true;
     startMusic();
-    window.removeEventListener('pointerdown', firstGesture);
-    window.removeEventListener('touchend', firstGesture);
-    window.removeEventListener('keydown', firstGesture);
+    window.removeEventListener('pointerdown', firstGesture, true);
+    window.removeEventListener('touchstart', firstGesture, true);
+    window.removeEventListener('touchend', firstGesture, true);
+    window.removeEventListener('wheel', firstGesture, true);
+    window.removeEventListener('keydown', firstGesture, true);
+    window.removeEventListener('scroll', firstGesture, true);
   };
-  window.addEventListener('pointerdown', firstGesture, {passive:true});
-  window.addEventListener('touchend', firstGesture, {passive:true});
-  window.addEventListener('keydown', firstGesture);
+
+  // A phone user's first action is usually the touch that begins a scroll.
+  // Listen at capture phase so it runs before the browser starts scrolling.
+  window.addEventListener('touchstart', firstGesture, {passive:true, capture:true});
+  window.addEventListener('pointerdown', firstGesture, {passive:true, capture:true});
+  // Desktop fallbacks. Wheel/scroll may not grant autoplay permission in every browser,
+  // but they are harmless attempts; the visible music button remains available.
+  window.addEventListener('wheel', firstGesture, {passive:true, capture:true});
+  window.addEventListener('scroll', firstGesture, {passive:true, capture:true});
+  window.addEventListener('touchend', firstGesture, {passive:true, capture:true});
+  window.addEventListener('keydown', firstGesture, true);
 
 })();
