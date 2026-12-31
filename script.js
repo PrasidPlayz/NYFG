@@ -43,9 +43,11 @@
   document.getElementById('beginBtn').addEventListener('click', () => document.querySelector('.intro').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}));
   document.getElementById('replayBtn').addEventListener('click', () => window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}));
 
-  // Start a soft, original ambient music loop on the visitor's first gesture.
+  // Start a soft, original ambient music loop after the visitor's first interaction.
   let musicStarted = false;
-  let audioContext, musicTimer;
+  let startingMusic = false;
+  let audioContext;
+  let musicTimer;
   let musicButton;
   const melody = [
     [261.63, 329.63, 392.00, 523.25],
@@ -54,6 +56,7 @@
     [196.00, 246.94, 293.66, 392.00]
   ];
   let chordIndex = 0;
+
   function playSoftChord() {
     if (!audioContext || audioContext.state !== 'running') return;
     const now = audioContext.currentTime;
@@ -65,9 +68,9 @@
       oscillator.type = index === 0 ? 'sine' : 'triangle';
       oscillator.frequency.value = frequency;
       filter.type = 'lowpass';
-      filter.frequency.value = 1250;
+      filter.frequency.value = 1500;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.022 : 0.012, now + 0.8);
+      gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.075 : 0.038, now + 0.65);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
       oscillator.connect(filter);
       filter.connect(gain);
@@ -76,24 +79,36 @@
       oscillator.stop(now + 5.7);
     });
   }
-  function startMusic() {
-    if (musicStarted) return;
-    musicStarted = true;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    audioContext = new AudioCtx();
-    audioContext.resume().then(() => {
+
+  async function startMusic() {
+    if (musicStarted || startingMusic) return musicStarted;
+    startingMusic = true;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) throw new Error('Web Audio is not supported by this browser.');
+      if (!audioContext) audioContext = new AudioCtx();
+      await audioContext.resume();
+      if (audioContext.state !== 'running') throw new Error('Audio could not be started.');
+      musicStarted = true;
       playSoftChord();
       musicTimer = window.setInterval(playSoftChord, 5200);
       if (musicButton) {
         musicButton.textContent = '♫ Music on';
         musicButton.setAttribute('aria-pressed', 'true');
       }
-    }).catch(() => { musicStarted = false; });
+      return true;
+    } catch (error) {
+      console.warn('Background music could not start:', error);
+      return false;
+    } finally {
+      startingMusic = false;
+    }
   }
+
   function stopMusic() {
     if (!audioContext) return;
     window.clearInterval(musicTimer);
+    musicTimer = null;
     audioContext.suspend();
     musicStarted = false;
     if (musicButton) {
@@ -101,6 +116,7 @@
       musicButton.setAttribute('aria-pressed', 'false');
     }
   }
+
   musicButton = document.createElement('button');
   musicButton.type = 'button';
   musicButton.className = 'music-toggle';
@@ -108,14 +124,22 @@
   musicButton.setAttribute('aria-label', 'Toggle background music');
   musicButton.setAttribute('aria-pressed', 'false');
   document.body.appendChild(musicButton);
-  musicButton.addEventListener('click', () => musicStarted ? stopMusic() : startMusic());
-  const firstGesture = (event) => {
+  musicButton.addEventListener('click', async () => {
+    if (musicStarted) stopMusic();
+    else await startMusic();
+  });
+
+  const firstGesture = async (event) => {
     if (event.target && event.target.closest && event.target.closest('.music-toggle')) return;
-    startMusic();
-    window.removeEventListener('pointerdown', firstGesture);
-    window.removeEventListener('keydown', firstGesture);
+    const started = await startMusic();
+    if (started) {
+      window.removeEventListener('pointerdown', firstGesture);
+      window.removeEventListener('keydown', firstGesture);
+      window.removeEventListener('touchend', firstGesture);
+    }
   };
-  window.addEventListener('pointerdown', firstGesture);
+  window.addEventListener('pointerdown', firstGesture, {passive:true});
+  window.addEventListener('touchend', firstGesture, {passive:true});
   window.addEventListener('keydown', firstGesture);
 
 })();
