@@ -50,3 +50,21 @@
 @media (prefers-reduced-motion: reduce) {
   .section > :not(.lantern-wrap), .memories .polaroid, .letter-card, .wish { will-change: auto; }
 }
+
+/* Hidden YouTube player: audio only, with playback controlled by the music button. */
+.music-player {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  opacity: .01;
+  pointer-events: none;
+  z-index: -1;
+}
+.music-player iframe {
+  width: 1px;
+  height: 1px;
+  border: 0;
+}
