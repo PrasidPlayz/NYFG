@@ -1,4 +1,5 @@
 (() => {
+  document.body.classList.add('welcome-active');
   const canvas = document.getElementById('sky');
   const ctx = canvas.getContext('2d');
   let width, height, stars = [], raf;
@@ -126,29 +127,15 @@
     else startMusic();
   });
 
-  let firstMusicGestureHandled = false;
-  const firstGesture = (event) => {
-    if (firstMusicGestureHandled) return;
-    if (event.target && event.target.closest && event.target.closest('.music-toggle')) return;
-    firstMusicGestureHandled = true;
-    startMusic();
-    window.removeEventListener('pointerdown', firstGesture, true);
-    window.removeEventListener('touchstart', firstGesture, true);
-    window.removeEventListener('touchend', firstGesture, true);
-    window.removeEventListener('wheel', firstGesture, true);
-    window.removeEventListener('keydown', firstGesture, true);
-    window.removeEventListener('scroll', firstGesture, true);
-  };
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const openSurpriseButton = document.getElementById('openSurprise');
 
-  // A phone user's first action is usually the touch that begins a scroll.
-  // Listen at capture phase so it runs before the browser starts scrolling.
-  window.addEventListener('touchstart', firstGesture, {passive:true, capture:true});
-  window.addEventListener('pointerdown', firstGesture, {passive:true, capture:true});
-  // Desktop fallbacks. Wheel/scroll may not grant autoplay permission in every browser,
-  // but they are harmless attempts; the visible music button remains available.
-  window.addEventListener('wheel', firstGesture, {passive:true, capture:true});
-  window.addEventListener('scroll', firstGesture, {passive:true, capture:true});
-  window.addEventListener('touchend', firstGesture, {passive:true, capture:true});
-  window.addEventListener('keydown', firstGesture, true);
+  openSurpriseButton.addEventListener('click', () => {
+    // Start audio directly inside this trusted click so mobile browsers permit it.
+    startMusic();
+    document.body.classList.remove('welcome-active');
+    welcomeScreen.classList.add('is-opening');
+    window.setTimeout(() => welcomeScreen.remove(), reduced ? 0 : 850);
+  });
 
 })();
