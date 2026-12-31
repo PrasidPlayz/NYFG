@@ -109,12 +109,13 @@
   musicButton.setAttribute('aria-pressed', 'false');
   document.body.appendChild(musicButton);
   musicButton.addEventListener('click', () => musicStarted ? stopMusic() : startMusic());
-  const firstGesture = () => {
+  const firstGesture = (event) => {
+    if (event.target && event.target.closest && event.target.closest('.music-toggle')) return;
     startMusic();
     window.removeEventListener('pointerdown', firstGesture);
     window.removeEventListener('keydown', firstGesture);
   };
-  window.addEventListener('pointerdown', firstGesture, { once: true });
-  window.addEventListener('keydown', firstGesture, { once: true });
+  window.addEventListener('pointerdown', firstGesture);
+  window.addEventListener('keydown', firstGesture);
 
 })();
